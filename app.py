@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -8,12 +10,23 @@ from sklearn.model_selection import train_test_split
 
 st.set_page_config(page_title="House Price Predictor", page_icon="🏠", layout="wide")
 
-DEFAULT_DATA = "data/house_prices.csv"
+APP_DIR = Path(__file__).resolve().parent
+DATA_CANDIDATES = (
+    APP_DIR / "data" / "house_prices.csv",
+    APP_DIR / "house_prices.csv",
+    Path("data/house_prices.csv"),
+    Path("house_prices.csv"),
+)
 
 
 @st.cache_data
 def load_default():
-    return pd.read_csv(DEFAULT_DATA)
+    for path in DATA_CANDIDATES:
+        if path.exists():
+            return pd.read_csv(path)
+    raise FileNotFoundError(
+        "Default dataset house_prices.csv not found. Checked data/house_prices.csv and house_prices.csv."
+    )
 
 
 # ---------------- Sidebar ----------------
